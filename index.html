@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kategori Violation - Direct Allow</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #eef2f7 0%, #dfe7f0 100%);
+    padding: 40px 20px;
+    color: #1e293b;
+    min-height: 100vh;
+  }
+
+  .wrapper { max-width: 1150px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 24px; }
+  .header h1 { font-size: 1.6rem; color: #1e3a5f; margin-bottom: 8px; }
+  .header p { font-size: 0.9rem; color: #64748b; }
+  .badge {
+    display: inline-block; margin-top: 12px;
+    background: #dcfce7; color: #166534; border: 1px solid #86efac;
+    padding: 6px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+  }
+
+  /* Search bar */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .search-box {
+    position: relative; flex: 1; min-width: 240px; max-width: 420px;
+  }
+  .search-box input {
+    width: 100%; padding: 11px 16px 11px 42px;
+    border: 1px solid #cbd5e1; border-radius: 10px;
+    font-size: 0.88rem; background: #fff; color: #1e293b;
+    outline: none; transition: border 0.2s, box-shadow 0.2s;
+  }
+  .search-box input:focus {
+    border-color: #2c5282;
+    box-shadow: 0 0 0 3px rgba(44, 82, 130, 0.15);
+  }
+  .search-box::before {
+    content: "🔍"; position: absolute; left: 14px; top: 50%;
+    transform: translateY(-50%); font-size: 0.9rem; opacity: 0.6;
+  }
+
+  .info-text {
+    font-size: 0.82rem; color: #64748b; white-space: nowrap;
+  }
+
+  /* Table */
+  .table-container {
+    background: #fff; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(30, 58, 95, 0.12);
+    border: 1px solid #e2e8f0;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  thead th {
+    background: linear-gradient(135deg, #1e3a5f, #2c5282);
+    color: #fff; text-align: left; padding: 14px 16px;
+    font-weight: 600; font-size: 0.8rem; letter-spacing: 0.4px;
+    text-transform: uppercase; border-bottom: 2px solid #1e3a5f;
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 13px 16px; border-bottom: 1px solid #eef2f7;
+    vertical-align: top; line-height: 1.5; color: #334155;
+  }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr:hover { background: #eff6ff; transition: background 0.2s ease; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .no-col { font-weight: 700; color: #1e3a5f; text-align: center; width: 48px; }
+  .cat-col { font-weight: 600; color: #1e293b; min-width: 220px; }
+  .cause-col { color: #64748b; font-size: 0.82rem; }
+  .status-col { text-align: center; white-space: nowrap; }
+
+  .status-allow {
+    display: inline-block; background: #dcfce7; color: #15803d;
+    font-size: 0.72rem; font-weight: 700; padding: 4px 12px;
+    border-radius: 999px; letter-spacing: 0.5px; border: 1px solid #86efac;
+  }
+  .note {
+    display: inline-block; color: #b45309; background: #fef3c7;
+    border: 1px solid #fde68a; font-size: 0.72rem; font-weight: 600;
+    padding: 2px 8px; border-radius: 6px; margin-top: 4px;
+  }
+
+  /* Pagination */
+  .pagination {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    align-items: center; gap: 6px; margin-top: 18px;
+  }
+  .pagination button {
+    min-width: 38px; height: 38px; padding: 0 12px;
+    border: 1px solid #cbd5e1; background: #fff; color: #1e3a5f;
+    border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .pagination button:hover:not(:disabled) {
+    background: #eff6ff; border-color: #2c5282;
+  }
+  .pagination button.active {
+    background: linear-gradient(135deg, #1e3a5f, #2c5282);
+    color: #fff; border-color: #1e3a5f;
+  }
+  .pagination button:disabled {
+    opacity: 0.4; cursor: not-allowed;
+  }
+
+  .empty-row td {
+    text-align: center; padding: 40px 16px;
+    color: #94a3b8; font-style: italic;
+  }
+
+  .footer-note {
+    margin-top: 22px; background: #fffbeb; border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b; border-radius: 10px;
+    padding: 14px 18px; font-size: 0.82rem; color: #78350f; line-height: 1.6;
+  }
+  .footer-note strong { color: #b45309; }
+
+  @media (max-width: 768px) {
+    body { padding: 20px 10px; }
+    .header h1 { font-size: 1.2rem; }
+    table { font-size: 0.78rem; }
+    thead th, tbody td { padding: 10px 8px; }
+    .cat-col { min-width: unset; }
+    .toolbar { flex-direction: column; align-items: stretch; }
+    .search-box { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="header">
+    <h1>Kategori Violation — Direct Allow</h1>
+    <p>Daftar pelanggaran yang dapat langsung di-Allow tanpa menunggu approval</p>
+    <span class="badge">✓ 10 Kategori Terdaftar</span>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Cari kategori, penyebab, atau handling..." oninput="handleSearch()">
+    </div>
+    <div class="info-text" id="infoText"></div>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th class="no-col">No</th>
+          <th>Violation Category</th>
+          <th>Typical Cause</th>
+          <th>Recommended Handling</th>
+          <th class="status-col">Status</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="pagination" id="pagination"></div>
+
+  <div class="footer-note">
+    <strong>Catatan:</strong> Kategori No. 4 &amp; 5 hanya perlu approval jika nilainya melebihi <strong>100000</strong>. Kategori No. 6 perlu approval jika melebihi <strong>256</strong>. Kategori No. 3 hanya perlu uncheck sub-checks jika aplikasi tidak berisiko. Kategori No. 10 ditangani dengan <em>DoS Whitelist</em> atau <em>tuning threshold</em>.
+  </div>
+
+</div>
+
+<script>
+  const data = [
+    { no: 1, cat: 'HTTP Response Code 4xx', sub: '(400, 401, 403, 404, 405, 429)', cause: 'Client errors: bad request, unauthorized, not found, rate limiting', handling: 'Allow immediately', note: '' },
+    { no: 2, cat: 'HTTP Response Code 5xx', sub: '(500, 502, 503, 504)', cause: 'Backend server error, gateway timeout', handling: 'Allow immediately', note: '' },
+    { no: 3, cat: 'HTTP Protocol Compliance Failed', sub: '', cause: 'Non-standard client behavior, legacy apps, mobile apps, API clients', handling: 'Uncheck all sub-checks if the application is not at risk', note: '' },
+    { no: 4, cat: 'Illegal POST Data Length', sub: '', cause: 'Threshold exceeded', handling: 'Allow immediately', note: 'Jika > 100000 → perlu approval' },
+    { no: 5, cat: 'Illegal Request Length', sub: '', cause: 'Threshold exceeded', handling: 'Allow immediately', note: 'Jika > 100000 → perlu approval' },
+    { no: 6, cat: 'Illegal URL Length', sub: '', cause: 'Threshold exceeded', handling: 'Allow immediately', note: 'Jika > 256 → perlu approval' },
+    { no: 7, cat: 'Malformed JSON Data', sub: '', cause: 'Illegal character encountered — JSON syntax error', handling: 'Allow immediately', note: '' },
+    { no: 8, cat: 'Redirection Protection', sub: '', cause: "Application redirects to the VS's own domain/IP", handling: 'Allow immediately', note: '' },
+    { no: 9, cat: 'Method Violation', sub: '(PUT, DELETE, PATCH, OPTIONS)', cause: 'Application legitimately uses the HTTP PUT, DELETE, PATCH or OPTIONS method', handling: 'Allow immediately', note: '' },
+    { no: 10, cat: 'DoS Violation', sub: '', cause: 'Threshold exceeded', handling: 'Add to DoS Whitelist or tune threshold', note: '' }
+  ];
+
+  const PER_PAGE = 15;
+  let currentPage = 1;
+  let filteredData = [...data];
+
+  function render() {
+    const total = filteredData.length;
+    const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const start = (currentPage - 1) * PER_PAGE;
+    const pageData = filteredData.slice(start, start + PER_PAGE);
+
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+
+    if (pageData.length === 0) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="5">Tidak ada data yang cocok dengan pencarian.</td></tr>`;
+    } else {
+      pageData.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="no-col">${item.no}</td>
+          <td class="cat-col">
+            ${item.cat}
+            ${item.sub ? `<br><span style="font-weight:400;font-size:0.78rem;color:#64748b;">${item.sub}</span>` : ''}
+          </td>
+          <td class="cause-col">${item.cause}</td>
+          <td>
+            ${item.handling}
+            ${item.note ? `<br><span class="note">${item.note}</span>` : ''}
+          </td>
+          <td class="status-col"><span class="status-allow">ALLOW</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('infoText').textContent =
+      total === 0 ? 'Tidak ada hasil' :
+      `Menampilkan ${start + 1}–${Math.min(start + PER_PAGE, total)} dari ${total} data`;
+
+    renderPagination(totalPages);
+  }
+
+  function renderPagination(totalPages) {
+    const container = document.getElementById('pagination');
+    container.innerHTML = '';
+
+    const prevBtn = document.createElement('button');
+    prevBtn.textContent = '‹ Prev';
+    prevBtn.disabled = currentPage === 1;
+    prevBtn.onclick = () => { currentPage--; render(); };
+    container.appendChild(prevBtn);
+
+    for (let i = 1; i <= totalPages; i++) {
+      const btn = document.createElement('button');
+      btn.textContent = i;
+      if (i === currentPage) btn.classList.add('active');
+      btn.onclick = () => { currentPage = i; render(); };
+      container.appendChild(btn);
+    }
+
+    const nextBtn = document.createElement('button');
+    nextBtn.textContent = 'Next ›';
+    nextBtn.disabled = currentPage === totalPages;
+    nextBtn.onclick = () => { currentPage++; render(); };
+    container.appendChild(nextBtn);
+  }
+
+  function handleSearch() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    filteredData = data.filter(item =>
+      item.cat.toLowerCase().includes(q) ||
+      (item.sub || '').toLowerCase().includes(q) ||
+      item.cause.toLowerCase().includes(q) ||
+      item.handling.toLowerCase().includes(q) ||
+      (item.note || '').toLowerCase().includes(q)
+    );
+    currentPage = 1;
+    render();
+  }
+
+  // Inisialisasi
+  render();
+</script>
+</body>
+</html>
